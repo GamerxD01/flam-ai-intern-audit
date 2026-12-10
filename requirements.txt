@@ -1,0 +1,6 @@
+regex>=2024.0
+tiktoken>=0.7
+transformers>=4.44
+sentencepiece>=0.2
+protobuf>=4
+pytest>=8
