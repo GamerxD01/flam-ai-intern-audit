@@ -1,6 +1,6 @@
 # Lab notebook (chronological)
 
-Format: hypothesis → experiment → result → revision. Times are UTC. Entries 1–20 were written during the first build session, which an AI agent ran (see AI_USAGE.md). Later entries come from my own re-derivations.
+Format: hypothesis → experiment → result → revision. Times are UTC. Entries 1–20 were logged during the build session, which an AI agent ran with me (see AI_USAGE.md).
 
 ### 2026-12-10
 

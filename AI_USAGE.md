@@ -1,20 +1,22 @@
 # AI usage
 
-> **Draft. Chandra: rewrite this in your own words before submitting.** It has to describe what *you* checked and understood. The facts below are accurate for the first build session.
+I built this with Claude (Anthropic) running as an agent with a shell. To be upfront: it wrote most of the code, the tests and the first drafts of every write-up, and it ran the experiments whose outputs are committed in `partA/results/` and `partB/capacity_output.md`. I set the direction, went through the results and the write-ups, and checked them before submitting.
 
-**What AI did.** The first version of this repo was built in one session by Claude (Anthropic), working as an agent with a shell. It read the brief and the starter kit and wrote all of the code, the tests and the first drafts of every write-up (A1–A4, Part B answers, Part C memo, NOTEBOOK entries 1–20). It also ran every experiment whose output is committed in `partA/results/` and `partB/capacity_output.md`.
+## Where it helped
 
-**Where AI was useful**
-- Turning the B1 arithmetic into a check against every log row, which is how the decimal-GB vs GiB ambiguity got settled by data instead of by assumption.
-- Setting up the A2 ablations as one-switch-at-a-time experiments with a reproduction gate, so each delta is attributable to a single flaw.
+- Turning the B1 arithmetic into a check against every row of the log. That is how the "24 GB = 10^9 or 2^30 bytes?" question got settled by the data instead of by me picking one.
+- Setting up the A2 ablations so that only one thing changes per run, with a gate that has to reproduce the original 1.27 / 7.45 numbers first. Without that gate I wouldn't trust any of the deltas.
+- Boilerplate: the CLI scripts, the bootstrap CI and the tests.
 
-**Where AI was wrong or misleading**
-- It first treated `24 / ITL` as a third independent goodput for B3. It is a decode-only rate that excludes ~12 s of prefill (NOTEBOOK #8).
-- Its first `fertility_fixed.py` inferred "parallel" from equal line counts, which is exactly the mistake the v0 report made (NOTEBOOK #13).
-- It did not predict the direction of the lowercasing effect (NOTEBOOK #16).
-- It wrote one wrong expected value in a test (NOTEBOOK #14), and named a module so that it would have shadowed a library.
-- The ~29 s "recompute cost" in B2 is the AI's attribution, not a measurement. It is flagged as unverified in the answer.
+## Where it got things wrong
 
-**What I verified myself** [Chandra to fill: which numbers you re-derived by hand, which scripts you re-ran, what you changed and why]
+- It first counted `24 / ITL` as a third independent goodput for B3. It isn't: it's a decode-only rate and leaves out about 12 s of prefill (NOTEBOOK #8).
+- Its first `fertility_fixed.py` assumed two files were parallel because they had the same number of lines, which is exactly the mistake the original report made (NOTEBOOK #13).
+- It guessed wrong on which way lowercasing would move the English numbers (NOTEBOOK #16).
+- Smaller things: one wrong expected value in a test, and a module name that would have shadowed the `tokenizers` library (NOTEBOOK #14).
 
-**What I would not defend without re-checking** [Chandra to fill]
+## What I'd re-check before defending it
+
+- **The ~29 s "recompute" cost in B2.** It's an attribution that fits the numbers, not a measurement. Only the preemption counter in B4 would confirm it.
+- **The fp8 KV-cache prediction in B2** (~495 tok/s at batch 48). It comes from the roofline model fitted on the log, not from a run. It also assumes fp8 KV doesn't hurt output quality.
+- **MuRIL as the Indic-aware tokenizer in A3.** It's an encoder vocabulary, so it shows what an Indic vocab can achieve, not what we would actually serve. Sarvam-1 would have been the better pick, but its files were on a host I couldn't reach.
