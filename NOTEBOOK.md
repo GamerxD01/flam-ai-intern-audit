@@ -1,6 +1,6 @@
 # Lab notebook (chronological)
 
-Format: hypothesis → experiment → result → revision. Times are UTC. Entries 1–14 were written during the first build session, which an AI agent ran (see AI_USAGE.md). Later entries are added as the pending runs and my own re-derivations happen.
+Format: hypothesis → experiment → result → revision. Times are UTC. Entries 1–20 were written during the first build session, which an AI agent ran (see AI_USAGE.md). Later entries come from my own re-derivations.
 
 ### 2026-12-10
 
@@ -34,7 +34,14 @@ Loose matches only: eng3≈hin3 (English adds "from a small shop near MG Road"),
 
 **14. 19:24. Small mistakes caught by tests.** (a) I named a module `tokenizers.py`, which would shadow Hugging Face's `tokenizers` package that `transformers` imports; renamed to `tok_registry.py`. (b) One test failed because *my expected value* was wrong (I counted "कद एफ" as 16 bytes; it is 4 × 3 + 1 = 13). The code was right.
 
-### Pending (to run once tokenizer and corpus downloads work)
-- `audit_experiments.py --tokenizer gpt2 --check-original`: gate on 1.27 / 7.45 / 0.226 / 1.579, then F1–F3 magnitudes → `partA/results/a2_gpt2.md`.
-- `prepare_corpus.py` → `partA/data/CORPUS_STATS.md`.
-- `analysis.py` with 4 tokenizers → `partA/results/a3_results.md`, then fill A4.
+**15. 19:46. Download sites allowed; gpt2 gate.** `audit_experiments.py --tokenizer gpt2 --check-original`: v0 switches give eng 1.265 / 0.2256, hin 7.448 / 1.5791, ratio 5.887, which match REPORT_v0's 1.27 / 0.226 / 7.45 / 1.579 / 5.89×. The untouched `fertility.py` prints the same. Gate passed, so the ablations count as evidence.
+
+**16. 19:47. Surprise on F2 (lowercasing).** I had predicted lowercasing matters but not which way. Result: it *inflates* English, 1.229 → 1.265 tok/word (+2.9%), because lowercased acronyms ("nasa", "gpu") split into more pieces. Hindi is identical, as predicted. Overall F1+F2+F3 move the ratio 5.887 → 6.114 (+3.9%). Revision: the code bugs are real but small, and they make Hindi look slightly *better*. The report's big errors are conceptual (F5, F6), and A2 now says so plainly.
+
+**17. 19:48. FLORES built.** Words per sentence for the same content: eng 21.6, hin 25.3, Dravidian 14.8–16.7. This confirms the prediction in entry 10 / A2 F5 before any tokenizer ran.
+
+**18. 19:49. Dead end: Sarvam-1 tokenizer.** Its files are served from a storage host the build environment still blocks. Dropped it rather than look for a copy elsewhere. Three tokenizers remain, one of them Indic-aware (MuRIL). Caveat noted in A3: MuRIL is an encoder vocab, so it shows what an Indic vocab achieves, not a model we would serve.
+
+**19. 19:50. A3 results.** Hindi premium on identical sentences: gpt2 7.42×, o200k_base 1.57×, MuRIL 1.16×. Dravidian under gpt2: 13–16×. **Surprise:** on real parallel text gpt2's Hindi premium (7.42×) is *higher* than the report's 5.89×. The report was not too pessimistic about gpt2. It was wrong about why, and about which number to plan with.
+
+**20. 19:51. Why the per-word distortion is identical across tokenizers.** Per-word ratio / premium was −15% for Hindi and +36% for Kannada under all three tokenizers. Derivation: per-word ratio = (T_l/W_l)/(T_e/W_e) = premium × W_e/W_l, so the factor depends only on word counts. Added `test_per_word_ratio_is_premium_times_word_count_ratio`.

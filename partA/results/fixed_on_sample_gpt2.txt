@@ -1,0 +1,6 @@
+tokenizer: gpt2
+lang    sents  tok/word  tok/graph  tok/byte  tok/sent
+eng        10      1.23      0.214     0.214       9.6
+hin        10      7.52      2.441     0.601      45.9
+
+No --parallel flag: no cross-language cost ratio is printed, because per-word and per-character ratios do not hold content constant.

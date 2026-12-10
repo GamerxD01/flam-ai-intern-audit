@@ -83,3 +83,11 @@ def test_analysis_rows_on_toy_parallel_corpus():
     rows = {r["lang"]: r for r in analysis.analyze(corpora, BYTES)}
     assert rows["eng"]["premium"] == 1.0
     assert rows["hin"]["premium"] == pytest.approx((6 + 13) / (5 + 2))  # 2 and 4 Devanagari code points x 3 bytes, +1 space
+
+
+def test_per_word_ratio_is_premium_times_word_count_ratio():
+    """The per-word distortion depends only on the corpus word counts, never on the tokenizer."""
+    corpora = {"eng": ["one two three", "four five"], "kan": ["onetwothree", "fourfive"]}
+    for spec in ("bytes", "chars"):
+        rows = {r["lang"]: r for r in analysis.analyze(corpora, tok_registry.load(spec))}
+        assert rows["kan"]["word_ratio_vs_ref"] == pytest.approx(rows["kan"]["premium"] * 5 / 2)
